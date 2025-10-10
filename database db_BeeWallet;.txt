@@ -1,0 +1,92 @@
+CREATE database db_BeeWallet;
+
+use db_BeeWallet;
+
+CREATE TABLE usuarios (
+  ID INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  nome VARCHAR(150) NOT NULL,
+  email VARCHAR(150) NOT NULL UNIQUE,
+  senhaHash VARCHAR(255) NULL,
+  dataCadastro DATE NULL,
+  dataAtualizacao DATE NULL,
+  ativo INT DEFAULT 1 );
+  
+CREATE TABLE contas (
+  ID INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  usuarioID INT NOT NULL,
+  nome VARCHAR(150) NOT NULL,
+  tipo VARCHAR(50) NOT NULL,
+  moeda CHAR(3) DEFAULT 'BRL',
+  saldoInicial DECIMAL(15,2) DEFAULT 0.00,
+  dataCriacao DATE NULL,
+  FOREIGN KEY (usuarioID) REFERENCES usuarios(ID) ON DELETE CASCADE
+);
+
+ CREATE TABLE cartoes (
+  ID INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  usuarioID INT NOT NULL,
+  contaID INT NULL,
+  apelido VARCHAR(100) NULL,
+  bandeira VARCHAR(50) NULL,
+  ultimosDigitos CHAR(4) NULL,
+  validadeAno YEAR NULL,
+  validadeMes CHAR(2) NULL,
+  dataCriacao DATE NULL,
+  FOREIGN KEY (usuarioID) REFERENCES usuarios(ID) ON DELETE CASCADE,
+  FOREIGN KEY (contaID) REFERENCES contas(ID) ON DELETE SET NULL
+);
+
+CREATE TABLE categorias (
+  ID INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  usuarioID INT NOT NULL,
+  nome VARCHAR(150) NOT NULL,
+  tipo VARCHAR(20) NOT NULL,
+  dataCriacao DATE NULL,
+  FOREIGN KEY (usuarioID) REFERENCES usuarios(ID) ON DELETE CASCADE);
+  
+CREATE TABLE metas (
+  ID INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  usuarioID INT NOT NULL,
+  contaID INT NULL,
+  nome VARCHAR(255) NOT NULL,
+  valorObjetivo DECIMAL(15,2) NOT NULL,
+  valorAtual DECIMAL(15,2) DEFAULT 0.00,
+  dataInicio DATE NOT NULL,
+  dataVencimento DATE NULL,
+  status VARCHAR(20) DEFAULT 'ativa',
+  dataCriacao DATE NULL,
+  FOREIGN KEY (usuarioID) REFERENCES usuarios(ID) ON DELETE CASCADE,
+  FOREIGN KEY (contaID) REFERENCES contas(ID) ON DELETE SET NULL
+);
+
+CREATE TABLE integracoesBancarias (
+  ID INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  usuarioID INT NOT NULL,
+  instituicao VARCHAR(255) NOT NULL,
+  clienteExternoID VARCHAR(255) NULL,
+  tokenAcesso VARBINARY(1024) NULL,
+  ultimoSync DATE NULL,
+  dataCriacao DATE NULL,
+  FOREIGN KEY (usuarioID) REFERENCES usuarios(ID) ON DELETE CASCADE);
+  
+CREATE TABLE contasOauth (
+  ID INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  usuarioID INT NOT NULL,
+  provedor VARCHAR(50) NOT NULL,
+  IDProvedorUsuario VARCHAR(255) NOT NULL,
+  tokenAcesso VARBINARY(1024) NULL,
+  tokenRefresh VARBINARY(1024) NULL,
+  dataExpiracao DATE NULL,
+  dataCriacao DATE NULL,
+  FOREIGN KEY (usuarioID) REFERENCES usuarios(ID) ON DELETE CASCADE,
+  UNIQUE (provedor, IDProvedorUsuario));
+  
+  CREATE TABLE relatoriosCache (
+  ID INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  usuarioID INT NOT NULL,
+  tipo VARCHAR(100) NOT NULL,
+  parametros VARCHAR(2000) NULL,
+  resultado LONGBLOB NULL,
+  dataGerado DATE NULL,
+  dataValidoAte DATE NULL,
+  FOREIGN KEY (usuarioID) REFERENCES usuarios(ID) ON DELETE CASCADE)
